@@ -9,7 +9,7 @@ function locateServer({ packaged, exe, platform = process.platform, override }) 
   if (!packaged && override && path.isAbsolute(override)) return override
   const candidates = platform === 'win32'
     ? [path.join(path.dirname(exe), 'sunshine.exe'), path.resolve(path.dirname(exe), '..', 'sunshine.exe')]
-    : ['/usr/local/bin/sunshine', '/usr/bin/sunshine']
+    : ['/usr/lib/lighten012-sunshine/sunshine', '/usr/local/bin/sunshine', '/usr/bin/sunshine']
   return candidates.find(file => existsSync(file))
 }
 

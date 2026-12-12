@@ -25,6 +25,8 @@ cd Lighten012-Sunshine
 
 ### Debian 13 x64
 
+本项目的 Debian 预览包同时包含串流主机和控制台，安装到独立目录，不会自动停用原有服务。确保原版没有占用端口。在已登录的 X11 桌面中，执行 `systemctl --user daemon-reload` 和 `systemctl --user start lighten012-sunshine`，再从应用菜单打开 Lighten012-Sunshine。无用户级 systemd 的容器可以在该 X11 会话直接运行 `/usr/lib/lighten012-sunshine/sunshine`。程序不会修改宿主机的设备权限。
+
 以下步骤在新的构建环境中执行。脚本只拉取编译所需的子模块。首次构建需联网获取固定版本的上游依赖。安装前请检查已有的 Sunshine 服务和路径。
 
 ```sh
@@ -36,6 +38,8 @@ sudo cmake --install cmake-build-x11
 ```
 
 以桌面用户身份启动后台，确保它和控制台使用相同的 XDG 配置目录，默认是 `~/.config/lighten012-sunshine`。AMD 核显硬编依赖可用的 VA-API 驱动和渲染设备。容器中还需正确映射和授权输入设备。桌面程序单独打包，见 [控制台说明](desktop/README.md)。
+
+如需自行生成合并的 Debian 包，使用 [Debian 构建任务](.github/workflows/lighten.yml) 中的安装前缀和资源路径，然后运行 [打包脚本](scripts/package-debian.sh)。该任务在 Xvfb 虚拟屏幕上运行认证测试，使用软件编码，无法衡量物理显卡的性能。
 
 ### Windows x64
 
@@ -52,6 +56,8 @@ cmake --build cmake-build-windows --parallel 4 --target sunshine
 
 将 `sunshine.exe`、`assets`、所需运行库放入单独的当前用户可写目录。在 `desktop` 内使用 Node.js 24，执行 `npm ci` 和 `npm run pack:win`。把 `desktop/release/win-unpacked` 作为主机目录下的 `desktop` 文件夹，运行 `desktop/Lighten012-Sunshine.exe`。请勿分享使用过的 `config` 目录。
 
+也可在完成上述两个构建后，从仓库根目录用 PowerShell 执行 `./scripts/portable-windows.ps1`。脚本从构建目录复制运行文件，生成独立的 ZIP，不会打包开发机上的主机配置。解压后双击 `Lighten012-Sunshine.cmd` 即可启动后台和桌面控制台。后台已启动时，直接打开 `desktop/Lighten012-Sunshine.exe`。关闭控制台不影响后台，在后台控制台按 Ctrl+C 可停止服务。
+
 ### 测试
 
 ```sh
@@ -64,6 +70,8 @@ npm run test:ui
 ```
 
 Windows 编译测试时加上 `-ladvapi32`。窗口测试需要图形会话，纯界面预览使用 `npm run preview`，不会写入主机配置。
+
+完整 Windows 认证测试需要 OpenSSL 命令行、Node.js 22 或更新版本和可用的图形桌面。执行 `node checks/loopback.mjs <解压后的主机目录>`。测试在临时目录启动实际主机，仅绑定本机回环地址。它验证默认锁定、错误密码、立即重试、双向 TLS、重启后重连及改密撤销，不采集串流画面。可用 `OPENSSL_BIN` 指定 OpenSSL 路径。
 
 ## 来源与许可
 

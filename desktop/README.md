@@ -35,7 +35,7 @@ npm run preview
 | Windows x64 | `npm run pack:win` | 将 `release/win-unpacked` 的整目录作为主机程序安装目录内的 `desktop` 文件夹，运行其中的 `Lighten012-Sunshine.exe`。 |
 | Debian x64 | `npm run pack:deb` | 安装 `release` 下的控制台 deb 包，再通过应用菜单打开。 |
 
-控制台的包只包含界面。Windows 在自身目录及其父目录依次查找 `sunshine.exe`。Linux 依次查找 `/usr/local/bin/sunshine` 和 `/usr/bin/sunshine`。将主机程序和控制台安装在其他普通用户无法替换二进制文件的目录。避免与其他 Sunshine 版本共用这些路径。
+控制台的包只包含界面。Windows 在自身目录及其父目录依次查找 `sunshine.exe`。Linux 优先使用合并包的 `/usr/lib/lighten012-sunshine/sunshine`，然后依次查找 `/usr/local/bin/sunshine` 和 `/usr/bin/sunshine`。将主机程序和控制台安装在其他普通用户无法替换二进制文件的目录。避免与其他 Sunshine 版本共用这些路径。
 
 Windows 需要当前用户对 `sunshine.exe` 同级的 `config` 文件夹拥有写入权限。Debian 使用 `$XDG_CONFIG_HOME/lighten012-sunshine`，默认位于 `~/.config/lighten012-sunshine`。主机保存的 `lighten-access.json` 包含可用于认证的派生密钥，应像密码一样妥善保管。
 

@@ -6,7 +6,7 @@ jobs:
   desktop:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
@@ -22,10 +22,20 @@ jobs:
       DEBIAN_FRONTEND: noninteractive
     steps:
       - run: apt-get update && apt-get install --no-install-recommends -y git ca-certificates
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - run: xargs -a checks/debian-packages.txt apt-get install --no-install-recommends -y
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build Linux desktop
+        working-directory: desktop
+        run: |
+          npm ci
+          npm run build
+          ./node_modules/.bin/electron-builder --linux dir --x64 --publish never
+          ls -l release/linux-unpacked
       - name: Check desktop password API and common client vectors
         run: |
           g++ -std=c++23 checks/access.cpp src/lighten_access.cpp -lcrypto -o /tmp/access
@@ -33,7 +43,17 @@ jobs:
       - name: Build X11 host
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          bash scripts/lighten-linux.sh
+          bash scripts/lighten-linux.sh -DCMAKE_INSTALL_PREFIX=/usr -DSUNSHINE_ASSETS_DIR=share/lighten012-sunshine
           cmake-build-x11/sunshine --lighten-status
           grep -q '^SUNSHINE_ENABLE_X11:BOOL=ON' cmake-build-x11/CMakeCache.txt
           ! grep -E '^SUNSHINE_ENABLE_(WAYLAND|KWIN|PORTAL|DRM):BOOL=ON' cmake-build-x11/CMakeCache.txt
+      - name: Install package and check X11 capture and authentication on loopback
+        run: |
+          bash scripts/package-debian.sh
+          apt-get install --no-install-recommends -y ./cmake-build-x11/*.deb openssl xvfb xauth libegl-mesa0 libgl1-mesa-dri
+          XDG_SESSION_TYPE=x11 xvfb-run -a -s "-screen 0 1280x720x24" node checks/loopback.mjs /usr/lib/lighten012-sunshine
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lighten012-Sunshine-Debian13-X11
+          path: cmake-build-x11/*.deb
+          if-no-files-found: error

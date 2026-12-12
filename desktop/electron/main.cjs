@@ -4,6 +4,8 @@ const fs = require('node:fs/promises')
 const path = require('node:path')
 const { createHost, locateServer } = require('./host.cjs')
 
+if (process.platform === 'linux') app.commandLine.appendSwitch('ozone-platform', 'x11')
+
 const origin = 'sunshine://desktop/'
 const preview = !app.isPackaged && process.argv.includes('--preview')
 const host = createHost({
