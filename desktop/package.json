@@ -1,0 +1,56 @@
+{
+  "name": "lighten012-sunshine-desktop",
+  "productName": "Lighten012-Sunshine",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local control panel for Lighten012-Sunshine",
+  "license": "GPL-3.0-only",
+  "author": "Lighten012",
+  "homepage": "https://github.com/Lighten012/Lighten012-Sunshine",
+  "main": "electron/main.cjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "build": "node scripts/icon.mjs && vite build",
+    "test": "node --test test/*.test.cjs",
+    "test:ui": "npm run build && electron test/preview.cjs --preview",
+    "preview": "npm run build && electron . --preview",
+    "start": "npm run build && electron .",
+    "pack:win": "npm run build && electron-builder --win dir --x64",
+    "pack:deb": "npm run build && electron-builder --linux deb --x64"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "@vitejs/plugin-vue": "6.1.1",
+    "electron": "44.2.0",
+    "electron-builder": "26.15.3",
+    "vite": "8.4.2",
+    "vue": "3.5.47"
+  },
+  "build": {
+    "appId": "io.github.lighten012.sunshine.desktop",
+    "asar": true,
+    "npmRebuild": false,
+    "files": [
+      "dist/**/*",
+      "electron/*.cjs",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": "dir",
+      "artifactName": "${productName}-desktop-${version}-${arch}.${ext}"
+    },
+    "linux": {
+      "icon": "build/icon.png",
+      "target": "deb",
+      "category": "Network",
+      "maintainer": "Lighten012 <177897886+Lighten012@users.noreply.github.com>",
+      "executableName": "lighten012-sunshine-desktop"
+    }
+  }
+}

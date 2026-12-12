@@ -1,0 +1,39 @@
+name: Lighten012 host
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: desktop
+        run: npm ci && npm test && npm run build
+  debian-x11:
+    runs-on: ubuntu-latest
+    container: debian:trixie
+    timeout-minutes: 45
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - run: apt-get update && apt-get install --no-install-recommends -y git ca-certificates
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: xargs -a checks/debian-packages.txt apt-get install --no-install-recommends -y
+      - name: Check desktop password API and common client vectors
+        run: |
+          g++ -std=c++23 checks/access.cpp src/lighten_access.cpp -lcrypto -o /tmp/access
+          /tmp/access
+      - name: Build X11 host
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          bash scripts/lighten-linux.sh
+          cmake-build-x11/sunshine --lighten-status
+          grep -q '^SUNSHINE_ENABLE_X11:BOOL=ON' cmake-build-x11/CMakeCache.txt
+          ! grep -E '^SUNSHINE_ENABLE_(WAYLAND|KWIN|PORTAL|DRM):BOOL=ON' cmake-build-x11/CMakeCache.txt
